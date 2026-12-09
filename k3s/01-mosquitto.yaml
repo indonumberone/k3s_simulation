@@ -28,6 +28,9 @@ spec:
         - name: mosquitto
           image: eclipse-mosquitto:2.0
           imagePullPolicy: IfNotPresent
+          # Config dibaca dari /etc/mosquitto: profil AppArmor "mosquitto" bawaan
+          # Ubuntu 26.04 hanya mengizinkan /usr/sbin/mosquitto membaca config di sana.
+          command: ["/usr/sbin/mosquitto", "-c", "/etc/mosquitto/mosquitto.conf"]
           ports:
             - containerPort: 1883
           resources:
@@ -49,7 +52,7 @@ spec:
             periodSeconds: 10
           volumeMounts:
             - name: config-volume
-              mountPath: /mosquitto/config/mosquitto.conf
+              mountPath: /etc/mosquitto/mosquitto.conf
               subPath: mosquitto.conf
       volumes:
         - name: config-volume

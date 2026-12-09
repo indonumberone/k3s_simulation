@@ -14,6 +14,10 @@ spec:
         app: influxdb
     spec:
       securityContext:
+        # Profil AppArmor container di Ubuntu 26.04 menolak sinyal antar-proses,
+        # sehingga skrip init InfluxDB gagal menghentikan influxd sementara.
+        appArmorProfile:
+          type: Unconfined
         fsGroup: 1000
         runAsUser: 1000
         runAsGroup: 1000
