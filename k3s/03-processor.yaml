@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: iot-processor
+  labels:
+    app: iot-processor
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: iot-processor
+  template:
+    metadata:
+      labels:
+        app: iot-processor
+    spec:
+      containers:
+        - name: processor
+          image: iot-processor:v1
+          imagePullPolicy: Never
+          env:
+            - name: MQTT_HOST
+              value: "mosquitto"
+            - name: MQTT_PORT
+              value: "1883"
+            - name: MQTT_TOPIC
+              value: "datacenter/#"
+            - name: MQTT_SHARE_GROUP
+              value: "processor-group"
+            - name: TEMP_THRESHOLD
+              value: "27.0"
+            - name: APP_VERSION
+              value: "v1"
+            - name: SIMULATE_ALLOC_MB
+              value: "0"
+            - name: CPU_BURN_ITER
+              value: "0"
+            - name: INFLUX_URL
+              value: "http://influxdb:8086"
+            - name: INFLUX_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: influxdb-secret
+                  key: INFLUX_TOKEN
+            - name: INFLUX_ORG
+              valueFrom:
+                secretKeyRef:
+                  name: influxdb-secret
+                  key: INFLUX_ORG
+            - name: INFLUX_BUCKET
+              valueFrom:
+                secretKeyRef:
+                  name: influxdb-secret
+                  key: INFLUX_BUCKET
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+          readinessProbe:
+            exec:
+              command: ["test", "-f", "/tmp/mqtt_ready"]
+            initialDelaySeconds: 2
+            periodSeconds: 2
+            failureThreshold: 3

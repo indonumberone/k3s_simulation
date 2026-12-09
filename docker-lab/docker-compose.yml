@@ -1,0 +1,79 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 1883 || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: "no"
+
+  influxdb:
+    image: influxdb:2.7
+    ports:
+      - "8086:8086"
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_PASSWORD:-admin12345}
+      DOCKER_INFLUXDB_INIT_ORG: ${INFLUX_ORG:-iot-org}
+      DOCKER_INFLUXDB_INIT_BUCKET: ${INFLUX_BUCKET:-data-sensor}
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUX_TOKEN:-token-rahasia-kamu}
+    volumes:
+      - influxdb-lab-data:/var/lib/influxdb2
+    healthcheck:
+      test: ["CMD", "influx", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: "no"
+
+  processor:
+    build:
+      context: ../processor
+    image: iot-processor:v1
+    depends_on:
+      - mosquitto
+      - influxdb
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "1883"
+      MQTT_TOPIC: "datacenter/#"
+      MQTT_SHARE_GROUP: "processor-group"
+      TEMP_THRESHOLD: "27.0"
+      APP_VERSION: "v1"
+      SIMULATE_ALLOC_MB: "0"
+      CPU_BURN_ITER: "0"
+      INFLUX_URL: "http://influxdb:8086"
+      INFLUX_TOKEN: ${INFLUX_TOKEN:-token-rahasia-kamu}
+      INFLUX_ORG: ${INFLUX_ORG:-iot-org}
+      INFLUX_BUCKET: ${INFLUX_BUCKET:-data-sensor}
+    restart: "no"
+
+  grafana:
+    image: grafana/grafana:13.3.2
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    depends_on:
+      - influxdb
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin123}
+      INFLUX_TOKEN: ${INFLUX_TOKEN:-token-rahasia-kamu}
+      INFLUX_ORG: ${INFLUX_ORG:-iot-org}
+      INFLUX_BUCKET: ${INFLUX_BUCKET:-data-sensor}
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/iot-datacenter.json
+    volumes:
+      - grafana-lab-data:/var/lib/grafana
+      - ./grafana/provisioning/datasources/datasource.yaml:/etc/grafana/provisioning/datasources/datasource.yaml:ro
+      - ./grafana/provisioning/dashboards/dashboards.yaml:/etc/grafana/provisioning/dashboards/dashboards.yaml:ro
+      - ../grafana/dashboards:/etc/grafana/dashboards:ro
+    restart: "no"
+
+volumes:
+  influxdb-lab-data:
+  grafana-lab-data:

@@ -1,0 +1,8 @@
+.venv/
+**/.venv/
+**/__pycache__/
+*.py[cod]
+*.tar
+sensor_data.csv
+exports/*.csv
+.DS_Store
