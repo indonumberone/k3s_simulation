@@ -51,11 +51,6 @@ Sistem pemantauan suhu dan kelembapan ruang server (*datacenter*) berbasis edge 
   - `export_csv.py` — Ekspor bucket `data-sensor` InfluxDB ke berkas CSV 9 kolom terstruktur.
 - `examples/sample_sensor_data.csv` — Sampel referensi 18 baris hasil ekspor CSV terverifikasi.
 - `exports/` — Direktori penyimpanan output ekspor CSV lokal (diabaikan oleh `.gitignore`).
-- `docs/` — Bahan modul praktikum:
-  - [docs/DASAR_TEORI.md](docs/DASAR_TEORI.md) — Dasar teori: edge computing, kontainer, Kubernetes, K3s, MQTT, InfluxDB, dan Grafana.
-  - [docs/TUGAS_PENDAHULUAN.md](docs/TUGAS_PENDAHULUAN.md) — Tiga soal tugas pendahuluan.
-  - [docs/LANGKAH_PERCOBAAN.md](docs/LANGKAH_PERCOBAAN.md) — Sebelas percobaan dari instalasi sampai uji HPA, lembar pengamatan, dan penanganan masalah.
-  - `docs/gambar-dasar-teori/` — Gambar referensi dasar teori (SVG/WebP asli dan versi PNG).
 
 ## Quick Start
 
@@ -92,8 +87,6 @@ python3 scripts/export_csv.py --start -1h --output exports/sensor_data_latest.cs
 | **Grafana** | `http://localhost` (atau `http://<IP-NODE>`) | `admin` / `admin123` (via Traefik `Ingress` port `80`) |
 | **InfluxDB UI** | `http://localhost:8086` *(via `port-forward`)* | `admin` / `admin12345` \| Org: `iot-org` \| Bucket: `data-sensor` \| Token: `token-rahasia-kamu` |
 | **Mosquitto MQTT** | `127.0.0.1:31883` | `NodePort` `31883` $\rightarrow$ `1883` (tanpa auth untuk lab lokal) |
-
-Untuk panduan praktikum langkah demi langkah dan lembar pengamatan, lihat [docs/LANGKAH_PERCOBAAN.md](docs/LANGKAH_PERCOBAAN.md).
 
 ## Catatan Ubuntu 26.04
 
